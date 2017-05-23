@@ -2,25 +2,43 @@
 
 ## Users  management
 
+
+General schema for responses
+```
+{
+    "code" : {type: Number, required: true},
+    "message" : {type: String, required: true},
+    "data" : {type: Object}
+}
+```
+
+- 1000 <= code : Error
+- 0 < code < 1000 : Success
+
 ***
 
 ### POST /api/users/signup
 - Sing up a user and return his info
 
 #### Description
-- Create a new user into our database
+- Create a new user into our database and send an email to him/her
 
-#### Input body form
+#### URL params
+<none>
+
+#### Data params
 ```
-username : {type: String}
-password : {type: String, required: true}
-password2 : {type: String, required: true}
-email: {type: String, required: true}
-name: {type: String}
-lastname: {type: String}
+{
+    username : {type: String},
+    password : {type: String, required: true},
+    password2 : {type: String, required: true},
+    email: {type: String, required: true},
+    name: {type: String},
+    lastname: {type: String}
+}
 ```
 
-#### Response
+#### Response (success)
 ```
 {
     username: {type: String, unique: true},
@@ -36,20 +54,31 @@ lastname: {type: String}
 }
 ```
 
+#### Response (error)
+- 400 Bad Request
+```
+{
+    error: {type: Number},
+    message: {type: String}
+}
+```
+
 ***
 
 ### POST /api/users/tempsignup
 - Sing up a temporal user and return his info
 
 #### Description
-- Create a user in our database (this user has no password). If in 48 hours this temporal user does not have a password this user will be deleted. When you create a temporal user a email is sended to inform that this user should be singed up in 48 hours.
+- Create a user in our database (this user has no password). If in 48 hours this user still has no password this user will be deleted. When you create a temporal user an email is sended to inform that this user should be singed up in 48 hours.
 
 #### Input body form
 ```
-email: {type: String}
+{
+    email: {type: String}
+}
 ```
 
-#### Response
+#### Response (success)
 ```
 {
     email: {type: String, required: true, unique: true},
@@ -63,23 +92,52 @@ email: {type: String}
 ***
 
 ### POST /api/users/login
-- Check user credentials and starts a new session
+- Login a user
 
 #### Description
+- Check user email and password in our database and return his info and a new session
+
 #### Input body form
+```
+{
+    email: {type: String, required: true},
+    password: {type: String, required: true}
+}
+```
 ##### Example
 #### Response
+```
+{
+    username: {type: String, unique: true},
+    email: {type: String, required: true, unique: true},
+    name: {type: String},
+    lastname: {type: String},
+    last_edition_date: {type:Date},
+    creation_date: {type: Date, default: Date.now()},
+    related_people : [{user_id: {type : ObjectId}}],
+    pdfs_to_sign : [{pdf_id : {type : ObjectId}}],
+    pdfs_signed : [{pdf_id : {type : ObjectId}}],
+    pdfs_owned : [{pdf_id : {type : ObjectId}}]
+}
+```
+and a session id
 ##### Example
 
 ***
 
 ### POST /api/users/logout
-- It ends the actual session
-- You need to have a started session
+- Log out as user
 #### Description
+- It ends the actual session (delete it)
+- You need to have a started session
 #### Input body form
-##### Example
+```
+```
 #### Response
+{
+message: "Logged out correctly",
+}
+
 ##### Example
 
 ***
