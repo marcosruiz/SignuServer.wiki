@@ -18,7 +18,7 @@ General schema for responses
 ***
 
 ### POST /api/users/signup
-- Sing up a user and return his info
+- Sing up a user and send an email with his/her new password
 
 #### Description
 - Create a new user into our database and send an email to him/her
@@ -29,9 +29,6 @@ General schema for responses
 #### Data params
 ```
 {
-    username : {type: String},
-    password : {type: String, required: true},
-    password2 : {type: String, required: true},
     email: {type: String, required: true},
     name: {type: String},
     lastname: {type: String}
@@ -41,16 +38,21 @@ General schema for responses
 #### Response (success)
 ```
 {
-    username: {type: String, unique: true},
-    email: {type: String, required: true, unique: true},
-    name: {type: String},
-    lastname: {type: String},
-    last_edition_date: {type:Date},
-    creation_date: {type: Date, default: Date.now()},
-    related_people : [{user_id: {type : ObjectId}}],
-    pdfs_to_sign : [{pdf_id : {type : ObjectId}}],
-    pdfs_signed : [{pdf_id : {type : ObjectId}}],
-    pdfs_owned : [{pdf_id : {type : ObjectId}}]
+    user: {
+        _id: {type: String}
+        email: {type: String, required: true, unique: true},
+        name: {type: String},
+        lastname: {type: String},
+        last_edition_date: {type:Date},
+        creation_date: {type: Date, default: Date.now()},
+        related_people : [{user_id: {type : ObjectId}}],
+        pdfs_to_sign : [{pdf_id : {type : ObjectId}}],
+        pdfs_signed : [{pdf_id : {type : ObjectId}}],
+        pdfs_owned : [{pdf_id : {type : ObjectId}}]
+    },
+    pdfs_to_sign_ext : [{}],
+    pdfs_signed_ext : [{}],
+    pdfs_owned_ext : [{}]
 }
 ```
 
@@ -60,32 +62,6 @@ General schema for responses
 {
     error: {type: Number},
     message: {type: String}
-}
-```
-
-***
-
-### POST /api/users/tempsignup
-- Sing up a temporal user and return his info
-
-#### Description
-- Create a user in our database (this user has no password). If in 48 hours this user still has no password this user will be deleted. When you create a temporal user an email is sended to inform that this user should be singed up in 48 hours.
-
-#### Input body form
-```
-{
-    email: {type: String}
-}
-```
-
-#### Response (success)
-```
-{
-    email: {type: String, required: true, unique: true},
-    related_people : [{user_id: {type : ObjectId}}],
-    pdfs_to_sign : [{pdf_id : {type : ObjectId}}],
-    pdfs_signed : [{pdf_id : {type : ObjectId}}],
-    pdfs_owned : [{pdf_id : {type : ObjectId}}]
 }
 ```
 
